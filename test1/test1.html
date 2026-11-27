@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width,initial-scale=1">
+
+<title>ESP32-CAM Monitor</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: white;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+
+    width: 90%;
+    max-width: 800px;
+
+    background: rgba(255,255,255,0.10);
+
+    padding: 30px;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.5);
+}
+
+h1 {
+    margin-bottom: 25px;
+}
+
+img {
+
+    width: 90%;
+
+    max-width: 640px;
+
+    border-radius: 15px;
+
+    border: 3px solid #00ffea;
+
+    margin-bottom: 25px;
+}
+
+.readings {
+
+    font-size: 1.3em;
+
+    line-height: 2;
+
+}
+
+.value {
+
+    font-weight: bold;
+
+}
+
+.good {
+    color: #00ff88;
+}
+
+.bad {
+    color: #ff5555;
+}
+
+.metal {
+    color: #ffaa00;
+}
+
+.no-metal {
+    color: #00ff88;
+}
+
+.footer {
+
+    margin-top: 20px;
+
+    color: #99bbbb;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>ESP32-CAM Monitor</h1>
+
+<h2>Live Camera</h2>
+
+<img id="camera"
+     src="/capture"
+     alt="Camera">
+
+<div class="readings">
+
+<div>
+Turbidity:
+<span class="value" id="turbidity">---</span>
+</div>
+
+<div>
+Water Quality:
+<span class="value" id="quality">---</span>
+</div>
+
+<div>
+Metal Detector:
+<span class="value" id="metal">---</span>
+</div>
+
+</div>
+
+<div class="footer">
+AI-Thinker ESP32-CAM
+</div>
+
+</div>
+
+<script>
+
+// Camera refresh
+
+setInterval(function() {
+
+    document.getElementById("camera").src =
+        "/capture?t=" + Date.now();
+
+}, 5000);
+
+
+// Sensor refresh
+
+setInterval(function() {
+
+    fetch("/sensors?" + Date.now(), {
+        cache: "no-store"
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        document.getElementById("turbidity")
+            .textContent = data.turbidity;
+
+        document.getElementById("quality")
+            .textContent = data.quality;
+
+        document.getElementById("metal")
+            .textContent = data.metal;
+
+        // Water quality colour
+
+        const quality =
+            document.getElementById("quality");
+
+        if (data.quality === "Good") {
+
+            quality.className = "good";
+
+        } else {
+
+            quality.className = "bad";
+
+        }
+
+
+        // Metal colour
+
+        const metal =
+            document.getElementById("metal");
+
+        if (data.metal === "METAL DETECTED") {
+
+            metal.className = "metal";
+
+        } else {
+
+            metal.className = "no-metal";
+
+        }
+
+    })
+
+    .catch(() => {});
+
+}, 1000);
+
+</script>
+
+</body>
+
+</html>
+
+)rawliteral";
+
